@@ -17,7 +17,7 @@ public class Configurations {
     private static double simulationTime = 10000; //Total simulation time in seconds
 
     public static double getRandomValue() {
-        return r.nextDouble();
+        return 1-r.nextDouble();
     }
 
     public static double getBandwidth() {
@@ -65,7 +65,7 @@ public class Configurations {
         arrivalRate = aArrivalRate;
     }
 
-    public static double getSimulationTime() {
+    public static double getMaximumSimulationTime() {
         return simulationTime;
     }
 

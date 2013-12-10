@@ -34,27 +34,27 @@ public class Simulator {
          Configurations.setSimulationTime(inputReader.nextDouble());
          */
         double length = 0;
-        double lastGreenTime = 0, lastBlueTime = 0;
-        double greenCounter = 1, blueCounter = 1;
+        double lastGreenTime = 0, lastBlueTime = 0, lastENTime = 0;
+        int greenCounter = 1, blueCounter = 1, ENcounter = 0;
         double greenArea = 0, blueArea = 0;
+        double ENarea = 0;
         int packageCount = 0;
+        int processedPackages = 0;
         boolean lastSimulationTime = false;
         while (!lastSimulationTime) {
             if (serviceTime == 0.0) {
-                System.out.println("Tempo corrente:"+elapsedTime);
-                System.out.println("Chegada Proximo:"+nextArrival);
                 elapsedTime = nextArrival;
             } else {
                 elapsedTime = Math.min(nextArrival, serviceTime);
             }
 
-            if (elapsedTime > Configurations.getSimulationTime()) {
+            if (elapsedTime > Configurations.getMaximumSimulationTime()) {
                 lastSimulationTime = true;
             }
             double generatePackageLength = Package.generatePackageLength();
             length += generatePackageLength;
-            packageCount++;
             if (elapsedTime == nextArrival) {
+                packageCount++;
                 if (freeRouter) {
                     freeRouter = false;
                     serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
@@ -62,13 +62,19 @@ public class Simulator {
                 } else {
                     queue++;
                 }
+                //E[N]
+                ENarea += (ENcounter * (elapsedTime - lastENTime));
+                lastENTime = elapsedTime;
+                ENcounter++;
 
-                greenArea += (greenCounter * (nextArrival - lastGreenTime));
-                lastGreenTime = serviceTime;
+                //Green area
+                greenArea += (greenCounter * (elapsedTime - lastGreenTime));
+                lastGreenTime = elapsedTime;
                 greenCounter++;
                 nextArrival = Package.generatePackageArrivalTime(elapsedTime);
             } else {
                 if (queue > 0) {
+                    processedPackages++;
                     queue--;
                     serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupation += (serviceTime - elapsedTime);
@@ -76,8 +82,14 @@ public class Simulator {
                     freeRouter = true;
                     serviceTime = 0.0D;
                 }
-                blueArea += (blueCounter * (serviceTime - elapsedTime) - lastBlueTime);
-                lastBlueTime = serviceTime;
+
+                //E[N]
+                ENarea += (ENcounter * (elapsedTime - lastENTime));
+                lastENTime = elapsedTime;
+                ENcounter++;
+                //Blue area
+                blueArea += (blueCounter * (elapsedTime - lastBlueTime));
+                lastBlueTime = elapsedTime;
                 blueCounter++;
             }
         }
@@ -87,12 +99,15 @@ public class Simulator {
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
         System.out.printf("Tamanho medio:\t%.3f B\n", (length / packageCount));
         System.out.println("");
-        double ew = (ocupation / packageCount);
+        double areasDiff = (greenArea - blueArea);
+        double ew = (areasDiff / packageCount);
         System.out.println("E[W]:\t" + ew);
         double lambda = (packageCount / elapsedTime);
         System.out.println("Lambda:\t" + lambda);
-        System.out.println("E[N]:\t" + ew * lambda);
-        System.out.println("Areas:" + (greenArea - blueArea) / serviceTime);
+        System.out.println("E[N] (calulado separado):\t" + ENarea);
+        System.out.println("E[N] (E[W] * lambda):\t" + ew * lambda);
+        System.out.println("Erro:" + Math.abs(ENarea - (ew * lambda)));
+//        System.out.println("Areas:" + (greenArea - blueArea) / serviceTime);
     }
 
 }
