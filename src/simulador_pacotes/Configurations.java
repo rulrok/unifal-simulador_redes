@@ -43,6 +43,7 @@ public class Configurations {
      *
      *
      * @param unit The unit base for conversions. Must be 1000 or 1024
+     * @return The successful or not of operation
      */
     public static boolean setUnitBase(double unit) {
         if (unit != 1000 && unit != 1024) {

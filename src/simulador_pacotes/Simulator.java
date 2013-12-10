@@ -41,16 +41,19 @@ public class Simulator {
         boolean lastSimulationTime = false;
         while (!lastSimulationTime) {
             if (serviceTime == 0.0) {
+                System.out.println("Tempo corrente:"+elapsedTime);
+                System.out.println("Chegada Proximo:"+nextArrival);
                 elapsedTime = nextArrival;
             } else {
                 elapsedTime = Math.min(nextArrival, serviceTime);
             }
 
-            if (serviceTime > Configurations.getSimulationTime()) {
+            if (elapsedTime > Configurations.getSimulationTime()) {
                 lastSimulationTime = true;
             }
             double generatePackageLength = Package.generatePackageLength();
             length += generatePackageLength;
+            packageCount++;
             if (elapsedTime == nextArrival) {
                 if (freeRouter) {
                     freeRouter = false;
@@ -77,7 +80,6 @@ public class Simulator {
                 lastBlueTime = serviceTime;
                 blueCounter++;
             }
-            packageCount++;
         }
         System.out.printf("Tempo total de simulação:\t%.4f s\n", serviceTime);
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupation);
@@ -87,7 +89,7 @@ public class Simulator {
         System.out.println("");
         double ew = (ocupation / packageCount);
         System.out.println("E[W]:\t" + ew);
-        double lambda = (packageCount / serviceTime);
+        double lambda = (packageCount / elapsedTime);
         System.out.println("Lambda:\t" + lambda);
         System.out.println("E[N]:\t" + ew * lambda);
         System.out.println("Areas:" + (greenArea - blueArea) / serviceTime);
