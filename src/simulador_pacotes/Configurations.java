@@ -11,13 +11,12 @@ public class Configurations {
     private static double unitBase = 1000;
     private static long seed = 150L;
     private static Random r = new Random(seed);
-
-    private static double arrivalRate = 250;
+    private static double arrivalRate = 280.71;
     private static double bandwidth = 1000;//Kbps (125.000 B/s)
-    private static double simulationTime = 10000; //Total simulation time in seconds
+    private static double simulationTime = 1_000_000; //Total simulation time in seconds
 
     public static double getRandomValue() {
-        return 1-r.nextDouble();
+        return r.nextDouble();
     }
 
     public static double getBandwidth() {
@@ -72,5 +71,4 @@ public class Configurations {
     public static void setSimulationTime(double aSimulationTime) {
         simulationTime = aSimulationTime;
     }
-
 }

@@ -35,12 +35,14 @@ public class Simulator {
          */
         double length = 0;
         double lastGreenTime = 0, lastBlueTime = 0, lastENTime = 0;
-        int greenCounter = 1, blueCounter = 1, ENcounter = 0;
+        int greenCounter = 0, blueCounter = 0, ENcounter = 0;
         double greenArea = 0, blueArea = 0;
         double ENarea = 0;
         int packageCount = 0;
         int processedPackages = 0;
         boolean lastSimulationTime = false;
+        double maximumSimulationTime = Configurations.getMaximumSimulationTime();
+        
         while (!lastSimulationTime) {
             if (serviceTime == 0.0) {
                 elapsedTime = nextArrival;
@@ -48,8 +50,9 @@ public class Simulator {
                 elapsedTime = Math.min(nextArrival, serviceTime);
             }
 
-            if (elapsedTime > Configurations.getMaximumSimulationTime()) {
+            if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
+                break;
             }
             double generatePackageLength = Package.generatePackageLength();
             length += generatePackageLength;
@@ -86,7 +89,7 @@ public class Simulator {
                 //E[N]
                 ENarea += (ENcounter * (elapsedTime - lastENTime));
                 lastENTime = elapsedTime;
-                ENcounter++;
+                ENcounter--;
                 //Blue area
                 blueArea += (blueCounter * (elapsedTime - lastBlueTime));
                 lastBlueTime = elapsedTime;
@@ -104,10 +107,9 @@ public class Simulator {
         System.out.println("E[W]:\t" + ew);
         double lambda = (packageCount / elapsedTime);
         System.out.println("Lambda:\t" + lambda);
-        System.out.println("E[N] (calulado separado):\t" + ENarea);
+        System.out.println("E[N] (calulado separado):\t" + ENarea / elapsedTime);
         System.out.println("E[N] (E[W] * lambda):\t" + ew * lambda);
-        System.out.println("Erro:" + Math.abs(ENarea - (ew * lambda)));
+        System.out.println("Erro:" + Math.abs(ENarea / elapsedTime - (ew * lambda)));
 //        System.out.println("Areas:" + (greenArea - blueArea) / serviceTime);
     }
-
 }
