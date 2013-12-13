@@ -1,6 +1,7 @@
 package simulador_pacotes;
 
 import java.io.IOException;
+import java.util.Scanner;
 
 public class Simulator {
 
@@ -22,15 +23,15 @@ public class Simulator {
         Configurations.setUnitBase(1000);
 //        Package pacote = new Package();
         nextArrival = Package.generatePackageArrivalTime(elapsedTime);
-        /*
-         Scanner inputReader = new Scanner(System.in);
-         System.out.println("Informe a taxa média de chegada:\t");
-         Configurations.setArrivalRate(inputReader.nextDouble());
+        
+         Scanner inputReader = new Scanner(System.in); 
+         System.out.println("Informe a ocupação desejada (%): ");
+         Configurations.setDesiredOcupation(inputReader.nextDouble());
          System.out.println("Informe a largura de banda (Kbits/seg):\t");
          Configurations.setBandwidth(inputReader.nextDouble());
          System.out.println("Informe o tempo de simulação (segundos):\t");
          Configurations.setSimulationTime(inputReader.nextDouble());
-         */
+         
         double length = 0;
 
         Info EN = new Info();

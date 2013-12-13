@@ -8,9 +8,9 @@ public class Configurations {
     private static double unitBase = 1000;
     private static long seed = Calendar.getInstance().getTimeInMillis();
     private static Random r = new Random(seed);
-    private static double bandwidth = 2000;//Kbps (125.000 B/s)
-    private static double simulationTime = 1234567; //Total simulation time in seconds
-    private static double desiredOcupation = 0.4;
+    private static double bandwidth;//Kbps (125.000 B/s)
+    private static double simulationTime; //Total simulation time in seconds
+    private static double desiredOcupation;
 
     public static double getDesiredOcupation() {
         return desiredOcupation;
@@ -73,5 +73,11 @@ public class Configurations {
 
     public static void setSimulationTime(double aSimulationTime) {
         simulationTime = aSimulationTime;
+    }
+    
+    public static void setDesiredOcupation(double dDesiredOcupation) {
+        
+        dDesiredOcupation = dDesiredOcupation / 100;
+        desiredOcupation = dDesiredOcupation;
     }
 }
