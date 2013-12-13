@@ -72,12 +72,17 @@ public class Configurations {
     }
 
     public static void setSimulationTime(double aSimulationTime) {
+        setArrivalRate();
         simulationTime = aSimulationTime;
     }
-    
+
     public static void setDesiredOcupation(double dDesiredOcupation) {
-        
+        setArrivalRate();
         dDesiredOcupation = dDesiredOcupation / 100;
         desiredOcupation = dDesiredOcupation;
+    }
+
+    private static void setArrivalRate() {
+        arrivalRate = ((desiredOcupation * bandwidth * 1000 / 8) / Package.getExpectedValue());
     }
 }
