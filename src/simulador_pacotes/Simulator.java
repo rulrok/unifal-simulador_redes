@@ -101,6 +101,13 @@ public class Simulator {
         EWchegadas.areasSum = EWchegadas.areasSum + EWchegadas.eventOccurences * (elapsedTime - EWchegadas.previousTime);
         EWsaidas.areasSum = EWsaidas.areasSum + EWsaidas.eventOccurences * (elapsedTime - EWsaidas.previousTime);
 
+        System.out.println("Parâmetros utilizados:");
+        System.out.println("Tempo de simulação:\t" + Configurations.getMaximumSimulationTime());
+        System.out.println("Largura de banda:\t" + Configurations.getBandwidth());
+        System.out.println("Ocupação desejada:\t" + Configurations.getDesiredOcupation());
+        System.out.println("Taxa de chegada:\t" + Configurations.getArrivalRate());
+        System.out.println("Semente utilizada:\t" + Configurations.getSeed());
+        System.out.println("----------------------------");
         System.out.printf("Tempo total de simulação:\t%.4f s\n", serviceTime);
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupationSum);
         double calculatedOcupation = (ocupationSum / elapsedTime);

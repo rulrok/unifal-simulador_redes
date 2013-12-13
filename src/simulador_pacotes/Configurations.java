@@ -8,9 +8,13 @@ public class Configurations {
     private static double unitBase = 1000;
     private static long seed = Calendar.getInstance().getTimeInMillis();
     private static Random r = new Random(seed);
-    private static double bandwidth = 1500;//Kbps (125.000 B/s)
-    private static double simulationTime = 7654321; //Total simulation time in seconds
-    private static double desiredOcupation = 0.8;
+    private static double bandwidth = 2000;//Kbps (125.000 B/s)
+    private static double simulationTime = 1234567; //Total simulation time in seconds
+    private static double desiredOcupation = 0.4;
+
+    public static double getDesiredOcupation() {
+        return desiredOcupation;
+    }
     private static double arrivalRate = ((desiredOcupation * bandwidth * 1000 / 8) / Package.getExpectedValue());
 //    private static double arrivalRate = 250;
 
