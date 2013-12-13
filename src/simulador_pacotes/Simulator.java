@@ -1,13 +1,7 @@
 package simulador_pacotes;
 
-import java.io.BufferedWriter;
-import java.io.FileWriter;
 import java.io.IOException;
 
-/**
- *
- * @author Reuel
- */
 public class Simulator {
 
     /**
@@ -58,8 +52,6 @@ public class Simulator {
 
             if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
-
-//                break;
             }
             double generatePackageLength = Package.generatePackageLength();
             length += generatePackageLength;
@@ -76,17 +68,16 @@ public class Simulator {
                 nextArrival = Package.generatePackageArrivalTime(elapsedTime);
 
                 //E[N]
-                EN.somaAreas = EN.somaAreas + EN.numeroEventos * (elapsedTime - EN.tempoAnterior);
-                EN.tempoAnterior = elapsedTime;
-                EN.numeroEventos++;
-                //Green area
-                EWchegadas.somaAreas = EWchegadas.somaAreas + EWchegadas.numeroEventos * (elapsedTime - EWchegadas.tempoAnterior);
-                EWchegadas.tempoAnterior = elapsedTime;
-                EWchegadas.numeroEventos++;
+                EN.areasSum = EN.areasSum + EN.eventOccurences * (elapsedTime - EN.previousTime);
+                EN.previousTime = elapsedTime;
+                EN.eventOccurences++;
+                //E[W] Alpha
+                EWchegadas.areasSum = EWchegadas.areasSum + EWchegadas.eventOccurences * (elapsedTime - EWchegadas.previousTime);
+                EWchegadas.previousTime = elapsedTime;
+                EWchegadas.eventOccurences++;
             } else {
                 //Packages out
                 if (queue > 0) {
-//                    processedPackages++;
                     queue--;
                     serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupation += (serviceTime - elapsedTime);
@@ -96,20 +87,19 @@ public class Simulator {
                 }
 
                 //E[N]
-                EN.somaAreas = EN.somaAreas + EN.numeroEventos * (elapsedTime - EN.tempoAnterior);
-                EN.tempoAnterior = elapsedTime;
-                EN.numeroEventos--;
-                //Blue area
-
-                EWsaidas.somaAreas = EWsaidas.somaAreas + EWsaidas.numeroEventos * (elapsedTime - EWsaidas.tempoAnterior);
-                EWsaidas.tempoAnterior = elapsedTime;
-                EWsaidas.numeroEventos++;
+                EN.areasSum = EN.areasSum + EN.eventOccurences * (elapsedTime - EN.previousTime);
+                EN.previousTime = elapsedTime;
+                EN.eventOccurences--;
+                //E[W] Beta
+                EWsaidas.areasSum = EWsaidas.areasSum + EWsaidas.eventOccurences * (elapsedTime - EWsaidas.previousTime);
+                EWsaidas.previousTime = elapsedTime;
+                EWsaidas.eventOccurences++;
             }
         }
 
-        EN.somaAreas = EN.somaAreas + EN.numeroEventos * (elapsedTime - EN.tempoAnterior);
-        EWchegadas.somaAreas = EWchegadas.somaAreas + EWchegadas.numeroEventos * (elapsedTime - EWchegadas.tempoAnterior);
-        EWsaidas.somaAreas = EWsaidas.somaAreas + EWsaidas.numeroEventos * (elapsedTime - EWsaidas.tempoAnterior);
+        EN.areasSum = EN.areasSum + EN.eventOccurences * (elapsedTime - EN.previousTime);
+        EWchegadas.areasSum = EWchegadas.areasSum + EWchegadas.eventOccurences * (elapsedTime - EWchegadas.previousTime);
+        EWsaidas.areasSum = EWsaidas.areasSum + EWsaidas.eventOccurences * (elapsedTime - EWsaidas.previousTime);
 
         System.out.printf("Tempo total de simulação:\t%.4f s\n", serviceTime);
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupation);
@@ -117,14 +107,13 @@ public class Simulator {
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
         System.out.printf("Tamanho medio:\t%.3f B\n", (length / packageCount));
         System.out.println("");
-        double areasDiff = (EWchegadas.somaAreas - EWsaidas.somaAreas);
+        double areasDiff = (EWchegadas.areasSum - EWsaidas.areasSum);
         double ew = (areasDiff / packageCount);
         System.out.println("E[W]:\t" + ew);
         double lambda = (packageCount / elapsedTime);
         System.out.println("Lambda:\t" + lambda);
-        System.out.println("E[N] (calulado separado):\t" + EN.somaAreas / elapsedTime);
+        System.out.println("E[N] (calulado separado):\t" + EN.areasSum / elapsedTime);
         System.out.println("E[N] (E[W] * lambda):\t" + ew * lambda);
-        System.out.println("Erro:" + Math.abs((EN.somaAreas / elapsedTime) - (ew * lambda)));
-//        System.out.println("Areas:" + (greenArea - blueArea) / serviceTime);
+        System.out.println("Erro:" + Math.abs((EN.areasSum / elapsedTime) - (ew * lambda)));
     }
 }

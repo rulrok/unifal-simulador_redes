@@ -2,10 +2,6 @@ package simulador_pacotes;
 
 import java.util.Random;
 
-/**
- *
- * @author Reuel
- */
 public class Configurations {
 
     private static double unitBase = 1000;
