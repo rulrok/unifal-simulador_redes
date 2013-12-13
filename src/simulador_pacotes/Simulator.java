@@ -14,7 +14,7 @@ public class Simulator {
         double serviceTime = 0;
         double nextArrival;
 
-        double ocupation = 0;
+        double ocupationSum = 0;
 
         boolean freeRouter = true;
         long queue = 0;
@@ -54,14 +54,14 @@ public class Simulator {
                 lastSimulationTime = true;
             }
             double generatePackageLength = Package.generatePackageLength();
-            length += generatePackageLength;
             if (elapsedTime == nextArrival) {
                 //Packages arrival
+                length += generatePackageLength;
                 packageCount++;
                 if (freeRouter) {
                     freeRouter = false;
                     serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
-                    ocupation += (serviceTime - elapsedTime);
+                    ocupationSum += (serviceTime - elapsedTime);
                 } else {
                     queue++;
                 }
@@ -80,7 +80,7 @@ public class Simulator {
                 if (queue > 0) {
                     queue--;
                     serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
-                    ocupation += (serviceTime - elapsedTime);
+                    ocupationSum += (serviceTime - elapsedTime);
                 } else {
                     freeRouter = true;
                     serviceTime = 0.0D;
@@ -102,8 +102,8 @@ public class Simulator {
         EWsaidas.areasSum = EWsaidas.areasSum + EWsaidas.eventOccurences * (elapsedTime - EWsaidas.previousTime);
 
         System.out.printf("Tempo total de simulação:\t%.4f s\n", serviceTime);
-        System.out.printf("Soma da ocupação:\t%.2f s\n", ocupation);
-        double calculatedOcupation = (ocupation / elapsedTime);
+        System.out.printf("Soma da ocupação:\t%.2f s\n", ocupationSum);
+        double calculatedOcupation = (ocupationSum / elapsedTime);
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
         System.out.printf("Tamanho medio:\t%.3f B\n", (length / packageCount));
         System.out.println("");

@@ -36,6 +36,10 @@ public class Package {
         }
     }
 
+    public static double getExpectedValue() {
+        return 441.0D;
+    }
+
     public static double generatePackageArrivalTime(double currentTime) {
         double arrivalRate = Configurations.getArrivalRate();
         double randomValue = Configurations.getRandomValue();
