@@ -1,5 +1,9 @@
 package simulador_pacotes;
 
+import java.io.BufferedWriter;
+import java.io.FileWriter;
+import java.io.IOException;
+
 /**
  *
  * @author Reuel
@@ -9,7 +13,7 @@ public class Simulator {
     /**
      * @param args the command line arguments
      */
-    public static void main(String[] args) {
+    public static void main(String[] args) throws IOException {
 
         double elapsedTime = 0;
 
@@ -41,6 +45,8 @@ public class Simulator {
         int packageCount = 0;
         int processedPackages = 0;
         boolean lastSimulationTime = false;
+        FileWriter escritor = new FileWriter("saida.txt");
+        BufferedWriter bw = new BufferedWriter(escritor);
         while (!lastSimulationTime) {
             if (serviceTime == 0.0) {
                 elapsedTime = nextArrival;
@@ -66,7 +72,6 @@ public class Simulator {
                 ENarea += (ENcounter * (elapsedTime - lastENTime));
                 lastENTime = elapsedTime;
                 ENcounter++;
-
                 //Green area
                 greenArea += (greenCounter * (elapsedTime - lastGreenTime));
                 lastGreenTime = elapsedTime;
@@ -84,15 +89,18 @@ public class Simulator {
                 }
 
                 //E[N]
+                System.out.printf("", ENcounter, elapsedTime);
+                bw.write(ENcounter + " " + elapsedTime + "\n");
                 ENarea += (ENcounter * (elapsedTime - lastENTime));
                 lastENTime = elapsedTime;
-                ENcounter++;
+                ENcounter--;
                 //Blue area
                 blueArea += (blueCounter * (elapsedTime - lastBlueTime));
                 lastBlueTime = elapsedTime;
                 blueCounter++;
             }
         }
+        bw.close();
         System.out.printf("Tempo total de simulação:\t%.4f s\n", serviceTime);
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupation);
         double calculatedOcupation = (ocupation / elapsedTime);
