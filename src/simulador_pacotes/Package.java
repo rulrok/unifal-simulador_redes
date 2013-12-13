@@ -1,5 +1,7 @@
 package simulador_pacotes;
 
+import java.util.Random;
+
 /**
  * When a new package is created, its size is randomly created and setted in
  * Bytes.
@@ -10,6 +12,7 @@ public class Package {
 
 //    private Size lengthUnit = Size.BYTES;
     private final double length = generatePackageLength();
+    private static final Random r = new Random(Configurations.getSeed());
 
     /**
      * Generates a randomly package size, among 40.0, 550.0 or 1500.0 bytes with
@@ -20,7 +23,10 @@ public class Package {
     public static double generatePackageLength() {
         double random;
 
-        random = Math.random();
+        random = r.nextInt(100_000) % 10000;
+        random /= 10_000;
+        random = 1 - random;
+
         if (random <= 0.5) {
             return 550.0D;
         } else if (random <= 0.9) {

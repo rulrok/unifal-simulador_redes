@@ -38,15 +38,17 @@ public class Simulator {
          Configurations.setSimulationTime(inputReader.nextDouble());
          */
         double length = 0;
-        double lastGreenTime = 0, lastBlueTime = 0, lastENTime = 0;
-        int greenCounter = 1, blueCounter = 1, ENcounter = 0;
-        double greenArea = 0, blueArea = 0;
-        double ENarea = 0;
+
+        Info EN = new Info();
+        Info EWchegadas = new Info();
+        Info EWsaidas = new Info();
+
         int packageCount = 0;
-        int processedPackages = 0;
+        double maximumSimulationTime = Configurations.getMaximumSimulationTime();
         boolean lastSimulationTime = false;
-        FileWriter escritor = new FileWriter("saida.txt");
-        BufferedWriter bw = new BufferedWriter(escritor);
+
+        nextArrival = Package.generatePackageArrivalTime(elapsedTime);
+
         while (!lastSimulationTime) {
             if (serviceTime == 0.0) {
                 elapsedTime = nextArrival;
@@ -54,12 +56,15 @@ public class Simulator {
                 elapsedTime = Math.min(nextArrival, serviceTime);
             }
 
-            if (elapsedTime > Configurations.getMaximumSimulationTime()) {
+            if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
+
+//                break;
             }
             double generatePackageLength = Package.generatePackageLength();
             length += generatePackageLength;
             if (elapsedTime == nextArrival) {
+                //Packages arrival
                 packageCount++;
                 if (freeRouter) {
                     freeRouter = false;
@@ -68,18 +73,20 @@ public class Simulator {
                 } else {
                     queue++;
                 }
-                //E[N]
-                ENarea += (ENcounter * (elapsedTime - lastENTime));
-                lastENTime = elapsedTime;
-                ENcounter++;
-                //Green area
-                greenArea += (greenCounter * (elapsedTime - lastGreenTime));
-                lastGreenTime = elapsedTime;
-                greenCounter++;
                 nextArrival = Package.generatePackageArrivalTime(elapsedTime);
+
+                //E[N]
+                EN.somaAreas = EN.somaAreas + EN.numeroEventos * (elapsedTime - EN.tempoAnterior);
+                EN.tempoAnterior = elapsedTime;
+                EN.numeroEventos++;
+                //Green area
+                EWchegadas.somaAreas = EWchegadas.somaAreas + EWchegadas.numeroEventos * (elapsedTime - EWchegadas.tempoAnterior);
+                EWchegadas.tempoAnterior = elapsedTime;
+                EWchegadas.numeroEventos++;
             } else {
+                //Packages out
                 if (queue > 0) {
-                    processedPackages++;
+//                    processedPackages++;
                     queue--;
                     serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupation += (serviceTime - elapsedTime);
@@ -89,33 +96,35 @@ public class Simulator {
                 }
 
                 //E[N]
-                System.out.printf("", ENcounter, elapsedTime);
-                bw.write(ENcounter + " " + elapsedTime + "\n");
-                ENarea += (ENcounter * (elapsedTime - lastENTime));
-                lastENTime = elapsedTime;
-                ENcounter--;
+                EN.somaAreas = EN.somaAreas + EN.numeroEventos * (elapsedTime - EN.tempoAnterior);
+                EN.tempoAnterior = elapsedTime;
+                EN.numeroEventos--;
                 //Blue area
-                blueArea += (blueCounter * (elapsedTime - lastBlueTime));
-                lastBlueTime = elapsedTime;
-                blueCounter++;
+
+                EWsaidas.somaAreas = EWsaidas.somaAreas + EWsaidas.numeroEventos * (elapsedTime - EWsaidas.tempoAnterior);
+                EWsaidas.tempoAnterior = elapsedTime;
+                EWsaidas.numeroEventos++;
             }
         }
-        bw.close();
+
+        EN.somaAreas = EN.somaAreas + EN.numeroEventos * (elapsedTime - EN.tempoAnterior);
+        EWchegadas.somaAreas = EWchegadas.somaAreas + EWchegadas.numeroEventos * (elapsedTime - EWchegadas.tempoAnterior);
+        EWsaidas.somaAreas = EWsaidas.somaAreas + EWsaidas.numeroEventos * (elapsedTime - EWsaidas.tempoAnterior);
+
         System.out.printf("Tempo total de simulação:\t%.4f s\n", serviceTime);
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupation);
         double calculatedOcupation = (ocupation / elapsedTime);
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
         System.out.printf("Tamanho medio:\t%.3f B\n", (length / packageCount));
         System.out.println("");
-        double areasDiff = (greenArea - blueArea);
+        double areasDiff = (EWchegadas.somaAreas - EWsaidas.somaAreas);
         double ew = (areasDiff / packageCount);
         System.out.println("E[W]:\t" + ew);
         double lambda = (packageCount / elapsedTime);
         System.out.println("Lambda:\t" + lambda);
-        System.out.println("E[N] (calulado separado):\t" + ENarea);
+        System.out.println("E[N] (calulado separado):\t" + EN.somaAreas / elapsedTime);
         System.out.println("E[N] (E[W] * lambda):\t" + ew * lambda);
-        System.out.println("Erro:" + Math.abs(ENarea - (ew * lambda)));
+        System.out.println("Erro:" + Math.abs((EN.somaAreas / elapsedTime) - (ew * lambda)));
 //        System.out.println("Areas:" + (greenArea - blueArea) / serviceTime);
     }
-
 }
