@@ -41,7 +41,7 @@ public class Person {
         return 441.0D;
     }
 
-    public static double generatePackageArrivalTime(double currentTime) {
+    public static double generateArrivalTime(double currentTime) {
         double arrivalRate = Configurations.getArrivalRate();
         double randomValue = Configurations.getRandomValue();
         return currentTime + ((-1.0 / arrivalRate) * Math.log(randomValue));

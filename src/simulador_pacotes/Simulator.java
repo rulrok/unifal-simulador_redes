@@ -22,7 +22,7 @@ public class Simulator {
 
         Configurations.setUnitBase(1000);
 //        Person pacote = new Person();
-        nextArrival = Person.generatePackageArrivalTime(elapsedTime);
+        nextArrival = Person.generateArrivalTime(elapsedTime);
 
         Scanner inputReader = new Scanner(System.in);
         System.out.println("Informe a ocupação desejada (%): ");
@@ -32,7 +32,7 @@ public class Simulator {
         System.out.println("Informe o tempo de simulação (segundos):\t");
         Configurations.setSimulationTime(inputReader.nextDouble());
 
-        double length = 0;
+        double totalGeneratedServiceTime = 0;
 
         Info EN = new Info();
         Info EWchegadas = new Info();
@@ -42,7 +42,7 @@ public class Simulator {
         double maximumSimulationTime = Configurations.getMaximumSimulationTime();
         boolean lastSimulationTime = false;
 
-        nextArrival = Person.generatePackageArrivalTime(elapsedTime);
+        nextArrival = Person.generateArrivalTime(elapsedTime);
 
         int tellerNumbers = 2;
         Teller[] tellers = new Teller[tellerNumbers];
@@ -51,7 +51,7 @@ public class Simulator {
         }
 
         Teller actualTeller = null;
-        
+
         while (!lastSimulationTime) {
 
 //            boolean hasTellerFree = false;
@@ -65,7 +65,6 @@ public class Simulator {
 
             if (!hasTellerFree) {
                 double smallTellerTime = Double.MAX_VALUE;
-                
 
                 for (Teller teller : tellers) {
                     if (teller.time < smallTellerTime) {
@@ -85,19 +84,19 @@ public class Simulator {
             if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
             }
-            double generatePackageLength = Person.generateServiceTime();
+            double generatedServiceTime = Person.generateServiceTime();
             if (elapsedTime == nextArrival) {
                 //Packages arrival
-                length += generatePackageLength;
+                totalGeneratedServiceTime += generatedServiceTime;
                 peopleCount++;
                 if (hasTellerFree) {
                     hasTellerFree = false;
-                    serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
+                    serviceTime = elapsedTime + ((generatedServiceTime * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupationSum += (serviceTime - elapsedTime);
                 } else {
                     queue++;
                 }
-                nextArrival = Person.generatePackageArrivalTime(elapsedTime);
+                nextArrival = Person.generateArrivalTime(elapsedTime);
 
                 //E[N]
                 EN.areasSum = EN.areasSum + EN.eventOccurences * (elapsedTime - EN.previousTime);
@@ -111,7 +110,7 @@ public class Simulator {
                 //Packages out
                 if (queue > 0) {
                     queue--;
-                    serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
+                    serviceTime = elapsedTime + ((generatedServiceTime * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupationSum += (serviceTime - elapsedTime);
                 } else {
                     hasTellerFree = true;
@@ -144,7 +143,7 @@ public class Simulator {
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupationSum);
         double calculatedOcupation = (ocupationSum / elapsedTime);
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
-        System.out.printf("Tamanho medio:\t%.3f B\n", (length / peopleCount));
+        System.out.printf("Tamanho medio:\t%.3f B\n", (totalGeneratedServiceTime / peopleCount));
         System.out.println("");
         double areasDiff = (EWchegadas.areasSum - EWsaidas.areasSum);
         double ew = (areasDiff / peopleCount);
