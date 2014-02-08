@@ -34,7 +34,7 @@ public class Person {
 //        } else {
 //            return 1500.0D;
 //        }
-        return 1000;
+        return (1 - Math.random()) * 60; // Interval ( 0 - 1 ]
     }
 
     public static double getExpectedValue() {
@@ -73,7 +73,7 @@ public class Person {
 
     }
 
-    public double getLength() {
+    public double getServiceTime() {
         return serviceTime;
     }
 

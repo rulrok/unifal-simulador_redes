@@ -5,17 +5,18 @@ import java.util.Random;
 
 public class Configurations {
 
-    private static double unitBase = 1000;
+    private static double priorityPersonRate = 30;
+    private static double unitBase = 60;//1 minute ~ 60 seconds
     private static long seed = Calendar.getInstance().getTimeInMillis();
     private static Random r = new Random(seed);
-    private static double bandwidth;//Kbps (125.000 B/s)
+    private static double bandwidth;// Person/minute (5 P/m)
     private static double simulationTime; //Total simulation time in seconds
     private static double desiredOcupation;
 
     public static double getDesiredOcupation() {
         return desiredOcupation;
     }
-    private static double arrivalRate = ((desiredOcupation * bandwidth * 1000 / 8) / Person.getExpectedValue());
+    private static double arrivalRate = ((desiredOcupation * bandwidth * 60) / Person.getExpectedValue());
 //    private static double arrivalRate = 250;
 
     public static double getRandomValue() {
@@ -84,5 +85,13 @@ public class Configurations {
 
     private static void setArrivalRate() {
         arrivalRate = ((desiredOcupation * bandwidth * 1000 / 8) / Person.getExpectedValue());
+    }
+
+    public static double getPriorityPersonRate() {
+        return priorityPersonRate;
+    }
+
+    public static void setPriorityPersonRate(double aPriorityPersonRate) {
+        priorityPersonRate = aPriorityPersonRate;
     }
 }

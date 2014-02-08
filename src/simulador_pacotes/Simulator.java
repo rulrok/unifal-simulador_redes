@@ -19,6 +19,7 @@ public class Simulator {
 
         boolean hasTellerFree = true;
         long principalQueue = 0;
+        long priorityQueue = 0;
 
         int MAXIMUM_TELLERS = 5;
 
@@ -42,12 +43,11 @@ public class Simulator {
         Info EWchegadas = new Info();
         Info EWsaidas = new Info();
 
-        int peopleCount = 0;
+        int personCount = 0;
         double maximumSimulationTime = Configurations.getMaximumSimulationTime();
         boolean lastSimulationTime = false;
 
         nextArrival = Person.generateArrivalTime(elapsedTime);
-
 
 //        Teller actualTeller = null;
         while (!lastSimulationTime) {
@@ -70,7 +70,7 @@ public class Simulator {
             if (elapsedTime == nextArrival) {
                 //Packages arrival
                 totalGeneratedServiceTime += generatedServiceTime;
-                peopleCount++;
+                personCount++;
                 if (freeTellers > 0) {
                     freeTellers--;
                     serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
@@ -89,17 +89,16 @@ public class Simulator {
                 EWchegadas.previousTime = elapsedTime;
                 EWchegadas.eventOccurences++;
             } else {
-                //Packages out
+                //Person out
                 if (principalQueue > 0) {
                     principalQueue--;
+
                     serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupationSum += (serviceTime - elapsedTime);
-                } else {
-//                    hasTellerFree = true;
-                    if (freeTellers < MAXIMUM_TELLERS) {
-                        freeTellers++;
-                    }
-//                    serviceTime = 0.0D;
+                }
+
+                if (freeTellers < MAXIMUM_TELLERS) {
+                    freeTellers++;
                 }
 
                 //E[N]
@@ -128,12 +127,12 @@ public class Simulator {
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupationSum);
         double calculatedOcupation = (ocupationSum / elapsedTime);
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
-        System.out.printf("Tamanho medio:\t%.3f B\n", (totalGeneratedServiceTime / peopleCount));
+        System.out.printf("Tamanho medio:\t%.3f B\n", (totalGeneratedServiceTime / personCount));
         System.out.println("");
         double areasDiff = (EWchegadas.areasSum - EWsaidas.areasSum);
-        double ew = (areasDiff / peopleCount);
+        double ew = (areasDiff / personCount);
         System.out.println("E[W]:\t" + ew);
-        double lambda = (peopleCount / elapsedTime);
+        double lambda = (personCount / elapsedTime);
         System.out.println("Lambda:\t" + lambda);
         System.out.println("E[N] (calulado separado):\t" + EN.areasSum / elapsedTime);
         System.out.println("E[N] (E[W] * lambda):\t" + ew * lambda);
