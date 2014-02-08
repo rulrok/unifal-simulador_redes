@@ -34,11 +34,11 @@ public class Person {
 //        } else {
 //            return 1500.0D;
 //        }
-        return (1 - Math.random()) * 60*4; // Interval ( 0 - 60 ]
+        return (1 - Math.random()) * 60; // Interval ( 0 - 60 ]
     }
 
     public static double getExpectedValue() {
-        return 441.0D;
+        return 60.0D;
     }
 
     public static double generateArrivalTime(double currentTime) {

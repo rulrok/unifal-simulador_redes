@@ -16,7 +16,7 @@ public class Configurations {
     public static double getDesiredOcupation() {
         return desiredOcupation;
     }
-    private static double arrivalRate = ((desiredOcupation * bandwidth) / Person.getExpectedValue());
+    private static double arrivalRate = ((desiredOcupation * bandwidth * 60) / Person.getExpectedValue());
 //    private static double arrivalRate = 250;
 
     public static double getRandomValue() {
@@ -84,7 +84,7 @@ public class Configurations {
     }
 
     private static void setArrivalRate() {
-        arrivalRate = ((desiredOcupation * bandwidth) / Person.getExpectedValue());
+        arrivalRate = ((desiredOcupation * bandwidth * 60) / Person.getExpectedValue());
     }
 
     public static double getPriorityPersonRate() {

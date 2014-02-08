@@ -3,6 +3,7 @@ package simulador_pacotes;
 import java.io.IOException;
 import java.util.Scanner;
 import java.util.Stack;
+import static java.lang.Math.*;
 
 public class Simulator {
 
@@ -62,7 +63,7 @@ public class Simulator {
 //            if (serviceTime == 0.0) {
 //                elapsedTime = nextArrival;
 //            } else {
-//                elapsedTime = Math.min(nextArrival, serviceTime);
+//                elapsedTime = min(nextArrival, serviceTime);
 //            }
             if (freeTellers.size() > 0) {
                 elapsedTime = nextArrival;
@@ -76,10 +77,9 @@ public class Simulator {
                     }
                 }
 
-                elapsedTime = Math.min(nextArrival, actualTeller.serviceTime);
+                elapsedTime = min(nextArrival, actualTeller.serviceTime);
             }
 
-            System.out.println(elapsedTime);
             if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
             }
@@ -89,11 +89,10 @@ public class Simulator {
                 totalGeneratedServiceTime += generatedServiceTime;
                 personCount++;
                 if (freeTellers.size() > 0) {
-//                    freeTellersQtd--;
                     actualTeller = freeTellers.pop();
                     occupiedTellers.push(actualTeller);
-                    final double teste = (generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth();
-                    actualTeller.serviceTime = elapsedTime + teste;
+//                    actualTeller.serviceTime = elapsedTime + (generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth();
+                    actualTeller.serviceTime = elapsedTime - log(1 - random());
                     ocupationSum += (actualTeller.serviceTime - elapsedTime);
                 } else {
                     principalQueue++;
@@ -122,8 +121,8 @@ public class Simulator {
 
                 if (principalQueue > 0) {
                     principalQueue--;
-
-                    actualTeller.serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
+//                    actualTeller.serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
+                    actualTeller.serviceTime = elapsedTime - log(1 - random());
                     ocupationSum += (actualTeller.serviceTime - elapsedTime);
                 } else {
                     actualTeller.serviceTime = 0.0D;
@@ -154,9 +153,14 @@ public class Simulator {
         System.out.println("Taxa de chegada:\t" + Configurations.getArrivalRate());
         System.out.println("Semente utilizada:\t" + Configurations.getSeed());
         System.out.println("----------------------------");
+        for (Teller t : occupiedTellers) {
+            if (serviceTime < t.serviceTime) {
+                serviceTime = t.serviceTime;
+            }
+        }
         System.out.printf("Tempo total de simulação:\t%.4f s\n", serviceTime);
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupationSum);
-        double calculatedOcupation = (ocupationSum / elapsedTime);
+        double calculatedOcupation = (ocupationSum / (elapsedTime * MAXIMUM_TELLERS));
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
         System.out.printf("Tamanho medio:\t%.3f B\n", (totalGeneratedServiceTime / personCount));
         System.out.println("");
@@ -167,6 +171,6 @@ public class Simulator {
         System.out.println("Lambda:\t" + lambda);
         System.out.println("E[N] (calulado separado):\t" + EN.areasSum / elapsedTime);
         System.out.println("E[N] (E[W] * lambda):\t" + ew * lambda);
-        System.out.println("Erro:" + Math.abs((EN.areasSum / elapsedTime) - (ew * lambda)));
+        System.out.println("Erro:" + abs((EN.areasSum / elapsedTime) - (ew * lambda)));
     }
 }
