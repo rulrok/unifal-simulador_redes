@@ -18,7 +18,11 @@ public class Simulator {
         double ocupationSum = 0;
 
         boolean hasTellerFree = true;
-        long queue = 0;
+        long principalQueue = 0;
+
+        int MAXIMUM_TELLERS = 5;
+
+        int freeTellers = MAXIMUM_TELLERS;
 
         Configurations.setUnitBase(1000);
 //        Person pacote = new Person();
@@ -44,42 +48,20 @@ public class Simulator {
 
         nextArrival = Person.generateArrivalTime(elapsedTime);
 
-        int tellerNumbers = 2;
-        Teller[] tellers = new Teller[tellerNumbers];
-        for (int i = 0; i < tellers.length; i++) {
-            tellers[i] = new Teller();
-        }
 
-        Teller actualTeller = null;
-
+//        Teller actualTeller = null;
         while (!lastSimulationTime) {
 
-//            boolean hasTellerFree = false;
-            for (Teller teller : tellers) {
-                if (teller.free) {
-                    hasTellerFree = true;
-                    elapsedTime = nextArrival;
-                    break;
-                }
-            }
-
-            if (!hasTellerFree) {
-                double smallTellerTime = Double.MAX_VALUE;
-
-                for (Teller teller : tellers) {
-                    if (teller.time < smallTellerTime) {
-                        smallTellerTime = teller.time;
-                        actualTeller = teller;
-                    }
-                }
-                serviceTime = smallTellerTime;
-                elapsedTime = Math.min(nextArrival, serviceTime);
-            }
 //            if (serviceTime == 0.0) {
 //                elapsedTime = nextArrival;
 //            } else {
 //                elapsedTime = Math.min(nextArrival, serviceTime);
 //            }
+            if (freeTellers > 0) {
+                elapsedTime = nextArrival;
+            } else {
+                elapsedTime = Math.min(nextArrival, serviceTime);
+            }
 
             if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
@@ -89,12 +71,12 @@ public class Simulator {
                 //Packages arrival
                 totalGeneratedServiceTime += generatedServiceTime;
                 peopleCount++;
-                if (hasTellerFree) {
-                    hasTellerFree = false;
-                    serviceTime = elapsedTime + ((generatedServiceTime * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
+                if (freeTellers > 0) {
+                    freeTellers--;
+                    serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupationSum += (serviceTime - elapsedTime);
                 } else {
-                    queue++;
+                    principalQueue++;
                 }
                 nextArrival = Person.generateArrivalTime(elapsedTime);
 
@@ -108,13 +90,16 @@ public class Simulator {
                 EWchegadas.eventOccurences++;
             } else {
                 //Packages out
-                if (queue > 0) {
-                    queue--;
-                    serviceTime = elapsedTime + ((generatedServiceTime * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
+                if (principalQueue > 0) {
+                    principalQueue--;
+                    serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupationSum += (serviceTime - elapsedTime);
                 } else {
-                    hasTellerFree = true;
-                    serviceTime = 0.0D;
+//                    hasTellerFree = true;
+                    if (freeTellers < MAXIMUM_TELLERS) {
+                        freeTellers++;
+                    }
+//                    serviceTime = 0.0D;
                 }
 
                 //E[N]
