@@ -17,56 +17,87 @@ public class Simulator {
 
         double ocupationSum = 0;
 
-        boolean freeRouter = true;
+        boolean hasTellerFree = true;
         long queue = 0;
 
         Configurations.setUnitBase(1000);
-//        Package pacote = new Package();
-        nextArrival = Package.generatePackageArrivalTime(elapsedTime);
-        
-         Scanner inputReader = new Scanner(System.in); 
-         System.out.println("Informe a ocupação desejada (%): ");
-         Configurations.setDesiredOcupation(inputReader.nextDouble());
-         System.out.println("Informe a largura de banda (Kbits/seg):\t");
-         Configurations.setBandwidth(inputReader.nextDouble());
-         System.out.println("Informe o tempo de simulação (segundos):\t");
-         Configurations.setSimulationTime(inputReader.nextDouble());
-         
+//        Person pacote = new Person();
+        nextArrival = Person.generatePackageArrivalTime(elapsedTime);
+
+        Scanner inputReader = new Scanner(System.in);
+        System.out.println("Informe a ocupação desejada (%): ");
+        Configurations.setDesiredOcupation(inputReader.nextDouble());
+        System.out.println("Informe a largura de banda (Kbits/seg):\t");
+        Configurations.setBandwidth(inputReader.nextDouble());
+        System.out.println("Informe o tempo de simulação (segundos):\t");
+        Configurations.setSimulationTime(inputReader.nextDouble());
+
         double length = 0;
 
         Info EN = new Info();
         Info EWchegadas = new Info();
         Info EWsaidas = new Info();
 
-        int packageCount = 0;
+        int peopleCount = 0;
         double maximumSimulationTime = Configurations.getMaximumSimulationTime();
         boolean lastSimulationTime = false;
 
-        nextArrival = Package.generatePackageArrivalTime(elapsedTime);
+        nextArrival = Person.generatePackageArrivalTime(elapsedTime);
 
+        int tellerNumbers = 2;
+        Teller[] tellers = new Teller[tellerNumbers];
+        for (int i = 0; i < tellers.length; i++) {
+            tellers[i] = new Teller();
+        }
+
+        Teller actualTeller = null;
+        
         while (!lastSimulationTime) {
-            if (serviceTime == 0.0) {
-                elapsedTime = nextArrival;
-            } else {
+
+//            boolean hasTellerFree = false;
+            for (Teller teller : tellers) {
+                if (teller.free) {
+                    hasTellerFree = true;
+                    elapsedTime = nextArrival;
+                    break;
+                }
+            }
+
+            if (!hasTellerFree) {
+                double smallTellerTime = Double.MAX_VALUE;
+                
+
+                for (Teller teller : tellers) {
+                    if (teller.time < smallTellerTime) {
+                        smallTellerTime = teller.time;
+                        actualTeller = teller;
+                    }
+                }
+                serviceTime = smallTellerTime;
                 elapsedTime = Math.min(nextArrival, serviceTime);
             }
+//            if (serviceTime == 0.0) {
+//                elapsedTime = nextArrival;
+//            } else {
+//                elapsedTime = Math.min(nextArrival, serviceTime);
+//            }
 
             if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
             }
-            double generatePackageLength = Package.generatePackageLength();
+            double generatePackageLength = Person.generateServiceTime();
             if (elapsedTime == nextArrival) {
                 //Packages arrival
                 length += generatePackageLength;
-                packageCount++;
-                if (freeRouter) {
-                    freeRouter = false;
+                peopleCount++;
+                if (hasTellerFree) {
+                    hasTellerFree = false;
                     serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupationSum += (serviceTime - elapsedTime);
                 } else {
                     queue++;
                 }
-                nextArrival = Package.generatePackageArrivalTime(elapsedTime);
+                nextArrival = Person.generatePackageArrivalTime(elapsedTime);
 
                 //E[N]
                 EN.areasSum = EN.areasSum + EN.eventOccurences * (elapsedTime - EN.previousTime);
@@ -83,7 +114,7 @@ public class Simulator {
                     serviceTime = elapsedTime + ((generatePackageLength * 8.0 / Configurations.getUnitBase()) / Configurations.getBandwidth());
                     ocupationSum += (serviceTime - elapsedTime);
                 } else {
-                    freeRouter = true;
+                    hasTellerFree = true;
                     serviceTime = 0.0D;
                 }
 
@@ -113,12 +144,12 @@ public class Simulator {
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupationSum);
         double calculatedOcupation = (ocupationSum / elapsedTime);
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
-        System.out.printf("Tamanho medio:\t%.3f B\n", (length / packageCount));
+        System.out.printf("Tamanho medio:\t%.3f B\n", (length / peopleCount));
         System.out.println("");
         double areasDiff = (EWchegadas.areasSum - EWsaidas.areasSum);
-        double ew = (areasDiff / packageCount);
+        double ew = (areasDiff / peopleCount);
         System.out.println("E[W]:\t" + ew);
-        double lambda = (packageCount / elapsedTime);
+        double lambda = (peopleCount / elapsedTime);
         System.out.println("Lambda:\t" + lambda);
         System.out.println("E[N] (calulado separado):\t" + EN.areasSum / elapsedTime);
         System.out.println("E[N] (E[W] * lambda):\t" + ew * lambda);

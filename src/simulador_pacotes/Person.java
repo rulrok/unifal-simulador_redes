@@ -8,10 +8,10 @@ import java.util.Random;
  *
  * @author Reuel
  */
-public class Package {
+public class Person {
 
 //    private Size lengthUnit = Size.BYTES;
-    private final double length = generatePackageLength();
+    private final double serviceTime = generateServiceTime();
     private static final Random r = new Random(Configurations.getSeed());
 
     /**
@@ -20,20 +20,21 @@ public class Package {
      *
      * @return
      */
-    public static double generatePackageLength() {
-        double random;
+    public static double generateServiceTime() {
+//        double random;
 
-        random = r.nextInt(100_000) % 10000;
-        random /= 10_000;
-        random = 1 - random;
-
-        if (random <= 0.5) {
-            return 550.0D;
-        } else if (random <= 0.9) {
-            return 40.0D;
-        } else {
-            return 1500.0D;
-        }
+//        random = r.nextInt(100_000) % 10000;
+//        random /= 10_000;
+//        random = 1 - random;
+//
+//        if (random <= 0.5) {
+//            return 550.0D;
+//        } else if (random <= 0.9) {
+//            return 40.0D;
+//        } else {
+//            return 1500.0D;
+//        }
+        return 1000;
     }
 
     public static double getExpectedValue() {
@@ -53,7 +54,7 @@ public class Package {
      * @return
      */
     public double convertBytesTo(Size target) {
-        double actualLength = length;
+        double actualLength = serviceTime;
         double unitBase = Configurations.getUnitBase();
         switch (target) {
             case GBYTES:
@@ -73,12 +74,12 @@ public class Package {
     }
 
     public double getLength() {
-        return length;
+        return serviceTime;
     }
 
     @Override
     public String toString() {
-        return "Package{" + "length=" + length + '}';
+        return "Package{" + "length=" + serviceTime + '}';
     }
 
 }
