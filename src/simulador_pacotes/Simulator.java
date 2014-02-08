@@ -2,6 +2,7 @@ package simulador_pacotes;
 
 import java.io.IOException;
 import java.util.Scanner;
+import java.util.Stack;
 
 public class Simulator {
 
@@ -23,7 +24,7 @@ public class Simulator {
 
         int MAXIMUM_TELLERS = 5;
 
-        int freeTellers = MAXIMUM_TELLERS;
+        int freeTellersQtd = MAXIMUM_TELLERS;
 
         Configurations.setUnitBase(1000);
 //        Person pacote = new Person();
@@ -32,7 +33,7 @@ public class Simulator {
         Scanner inputReader = new Scanner(System.in);
         System.out.println("Informe a ocupação desejada (%): ");
         Configurations.setDesiredOcupation(inputReader.nextDouble());
-        System.out.println("Informe a largura de banda (Kbits/seg):\t");
+        System.out.println("Informe a largura de banda (Pessoas/minutos):\t");
         Configurations.setBandwidth(inputReader.nextDouble());
         System.out.println("Informe o tempo de simulação (segundos):\t");
         Configurations.setSimulationTime(inputReader.nextDouble());
@@ -49,7 +50,13 @@ public class Simulator {
 
         nextArrival = Person.generateArrivalTime(elapsedTime);
 
-//        Teller actualTeller = null;
+        Stack<Teller> occupiedTellers = new Stack<>();
+        Stack<Teller> freeTellers = new Stack<>();
+        for (int i = 0; i < freeTellersQtd; i++) {
+            freeTellers.push(new Teller());
+        }
+
+        Teller actualTeller = null;
         while (!lastSimulationTime) {
 
 //            if (serviceTime == 0.0) {
@@ -57,12 +64,22 @@ public class Simulator {
 //            } else {
 //                elapsedTime = Math.min(nextArrival, serviceTime);
 //            }
-            if (freeTellers > 0) {
+            if (freeTellers.size() > 0) {
                 elapsedTime = nextArrival;
             } else {
-                elapsedTime = Math.min(nextArrival, serviceTime);
+
+                double minServiceTime = Double.MAX_VALUE;
+                for (Teller t : occupiedTellers) {
+                    if (t.serviceTime < minServiceTime) {
+                        actualTeller = t;
+                        minServiceTime = t.serviceTime;
+                    }
+                }
+
+                elapsedTime = Math.min(nextArrival, actualTeller.serviceTime);
             }
 
+            System.out.println(elapsedTime);
             if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
             }
@@ -71,10 +88,13 @@ public class Simulator {
                 //Packages arrival
                 totalGeneratedServiceTime += generatedServiceTime;
                 personCount++;
-                if (freeTellers > 0) {
-                    freeTellers--;
-                    serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
-                    ocupationSum += (serviceTime - elapsedTime);
+                if (freeTellers.size() > 0) {
+//                    freeTellersQtd--;
+                    actualTeller = freeTellers.pop();
+                    occupiedTellers.push(actualTeller);
+                    final double teste = (generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth();
+                    actualTeller.serviceTime = elapsedTime + teste;
+                    ocupationSum += (actualTeller.serviceTime - elapsedTime);
                 } else {
                     principalQueue++;
                 }
@@ -90,15 +110,26 @@ public class Simulator {
                 EWchegadas.eventOccurences++;
             } else {
                 //Person out
+
+                //Procurar o caixa que vai desocupar primeiro
+                double menorTempoServico = Double.MAX_VALUE;
+                for (Teller t : occupiedTellers) {
+                    if (t.serviceTime < menorTempoServico) {
+                        menorTempoServico = t.serviceTime;
+                        actualTeller = t;
+                    }
+                }
+
                 if (principalQueue > 0) {
                     principalQueue--;
 
-                    serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
-                    ocupationSum += (serviceTime - elapsedTime);
-                }
+                    actualTeller.serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
+                    ocupationSum += (actualTeller.serviceTime - elapsedTime);
+                } else {
+                    actualTeller.serviceTime = 0.0D;
+                    occupiedTellers.remove(actualTeller);
+                    freeTellers.push(actualTeller);
 
-                if (freeTellers < MAXIMUM_TELLERS) {
-                    freeTellers++;
                 }
 
                 //E[N]
