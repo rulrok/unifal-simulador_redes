@@ -27,8 +27,6 @@ public class Simulator {
 
         int MAXIMUM_TELLERS = 5;
 
-        int freeTellersQtd = MAXIMUM_TELLERS;
-
         Configurations.setUnitBase(1000);
 //        Person pacote = new Person();
 //        nextArrival = Person.generateArrivalTime(elapsedTime);
@@ -38,6 +36,7 @@ public class Simulator {
         Configurations.setDesiredOcupation(inputReader.nextDouble());
         System.out.println("Informe a largura de banda (Pessoas/minutos):\t");
         Configurations.setBandwidth(inputReader.nextDouble());
+        int freeTellersQtd = (int) (Configurations.getBandwidth() - 1);
         System.out.println("Informe o tempo de simulação (segundos):\t");
         Configurations.setSimulationTime(inputReader.nextDouble());
 
