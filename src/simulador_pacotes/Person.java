@@ -16,7 +16,7 @@ public class Person {
 
     public static double generateServiceTime() {
 
-        int x = 120;
+        int x = 60;
         return (1 - Math.random()) * x; // Interval ( 0 - x ]
     }
 
