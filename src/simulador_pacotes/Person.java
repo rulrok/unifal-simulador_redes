@@ -14,12 +14,7 @@ public class Person {
     private final double serviceTime = generateServiceTime();
     private static final Random r = new Random(Configurations.getSeed());
 
-    /**
-     * Generates a randomly package size, among 40.0, 550.0 or 1500.0 bytes with
-     * occurrence rates 40%, 50% and 10% respectively.
-     *
-     * @return
-     */
+
     public static double generateServiceTime() {
 //        double random;
 
@@ -45,32 +40,6 @@ public class Person {
         double arrivalRate = Configurations.getArrivalRate();
         double randomValue = Configurations.getRandomValue();
         return currentTime + ((-1.0 / arrivalRate) * Math.log(randomValue));
-    }
-
-    /**
-     * Convert the actual package size's to another unit specified.
-     *
-     * @param target Desired conversion unit target
-     * @return
-     */
-    public double convertBytesTo(Size target) {
-        double actualLength = serviceTime;
-        double unitBase = Configurations.getUnitBase();
-        switch (target) {
-            case GBYTES:
-                actualLength /= unitBase;
-            case MBYTES:
-                actualLength /= unitBase;
-            case KBYTES:
-                actualLength /= unitBase;
-            case BYTES:
-                break;
-            case BITS:
-                actualLength *= 8;
-        }
-
-        return actualLength;
-
     }
 
     public double getServiceTime() {

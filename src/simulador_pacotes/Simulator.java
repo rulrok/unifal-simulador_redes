@@ -4,6 +4,8 @@ import java.io.IOException;
 import java.util.Scanner;
 import java.util.Stack;
 import static java.lang.Math.*;
+import java.util.LinkedList;
+import java.util.Queue;
 
 public class Simulator {
 
@@ -20,7 +22,7 @@ public class Simulator {
         double ocupationSum = 0;
 
         boolean hasTellerFree = true;
-        long principalQueue = 0;
+        long normalQueue = 0;
         long priorityQueue = 0;
 
         int MAXIMUM_TELLERS = 5;
@@ -29,7 +31,7 @@ public class Simulator {
 
         Configurations.setUnitBase(1000);
 //        Person pacote = new Person();
-        nextArrival = Person.generateArrivalTime(elapsedTime);
+//        nextArrival = Person.generateArrivalTime(elapsedTime);
 
         Scanner inputReader = new Scanner(System.in);
         System.out.println("Informe a ocupação desejada (%): ");
@@ -53,22 +55,19 @@ public class Simulator {
 
         Stack<Teller> occupiedTellers = new Stack<>();
         Stack<Teller> freeTellers = new Stack<>();
+//        Queue<Ticket> normalQueue = new LinkedList<>();
+//        Queue<Ticket> specialQueue = new LinkedList<>();
         for (int i = 0; i < freeTellersQtd; i++) {
             freeTellers.push(new Teller());
         }
+        Teller specialTeller = new Teller();
 
         Teller actualTeller = null;
         while (!lastSimulationTime) {
 
-//            if (serviceTime == 0.0) {
-//                elapsedTime = nextArrival;
-//            } else {
-//                elapsedTime = min(nextArrival, serviceTime);
-//            }
-            if (freeTellers.size() > 0) {
+            if (freeTellers.size() > 0 || Teller.SPECIAL_TELLER_FREE) {
                 elapsedTime = nextArrival;
             } else {
-
                 double minServiceTime = Double.MAX_VALUE;
                 for (Teller t : occupiedTellers) {
                     if (t.serviceTime < minServiceTime) {
@@ -76,27 +75,73 @@ public class Simulator {
                         minServiceTime = t.serviceTime;
                     }
                 }
-
                 elapsedTime = min(nextArrival, actualTeller.serviceTime);
             }
 
             if (elapsedTime > maximumSimulationTime) {
                 lastSimulationTime = true;
             }
+
             double generatedServiceTime = Person.generateServiceTime();
             if (elapsedTime == nextArrival) {
-                //Packages arrival
+
+                //Person arrival
                 totalGeneratedServiceTime += generatedServiceTime;
                 personCount++;
-                if (freeTellers.size() > 0) {
-                    actualTeller = freeTellers.pop();
-                    occupiedTellers.push(actualTeller);
-//                    actualTeller.serviceTime = elapsedTime + (generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth();
-                    actualTeller.serviceTime = elapsedTime - log(1 - random());
-                    ocupationSum += (actualTeller.serviceTime - elapsedTime);
+                Ticket actualPersonTicket = Ticket.getTicket();
+
+                if (actualPersonTicket.type == TicketType.NORMAL) {
+
+                    if (freeTellers.size() > 0) {
+                        actualTeller = freeTellers.pop();
+                        actualTeller.lastPersonType = actualPersonTicket.type;
+                        occupiedTellers.push(actualTeller);
+                        actualTeller.serviceTime = elapsedTime - log(1 - random());
+                        ocupationSum += (actualTeller.serviceTime - elapsedTime);
+                    } else if (priorityQueue == 0 && Teller.SPECIAL_TELLER_FREE) {
+                        Teller.SPECIAL_TELLER_FREE = false;
+                        specialTeller.serviceTime = elapsedTime - log(1 - random());
+                        ocupationSum += (specialTeller.serviceTime - elapsedTime);
+                    } else {
+                        normalQueue++;
+                    }
+                } else if (actualPersonTicket.type == TicketType.SPECIAL) {
+                    if (Teller.SPECIAL_TELLER_FREE) {
+                        Teller.SPECIAL_TELLER_FREE = false;
+                        specialTeller.serviceTime = elapsedTime - log(1 - random());
+                        ocupationSum += (specialTeller.serviceTime - elapsedTime);
+                    } else if (normalQueue == 0) {
+                        if (freeTellers.size() > 0) {
+                            actualTeller = freeTellers.pop();
+                            actualTeller.lastPersonType = actualPersonTicket.type;
+                            occupiedTellers.push(actualTeller);
+                            actualTeller.serviceTime = elapsedTime - log(1 - random());
+                            ocupationSum += (actualTeller.serviceTime - elapsedTime);
+                        } else {
+                            priorityQueue++;
+                        }
+                    } else {
+                        priorityQueue++;
+                    }
                 } else {
-                    principalQueue++;
+                    //Special and Normal ticket
+                    if (Teller.SPECIAL_TELLER_FREE) {
+                        Teller.SPECIAL_TELLER_FREE = false;
+                        specialTeller.serviceTime = elapsedTime - log(1 - random());
+                        ocupationSum += (specialTeller.serviceTime - elapsedTime);
+                    } else {
+                        if (freeTellers.size() > 0) {
+                            actualTeller = freeTellers.pop();
+                            actualTeller.lastPersonType = actualPersonTicket.type;
+                            occupiedTellers.push(actualTeller);
+                            actualTeller.serviceTime = elapsedTime - log(1 - random());
+                            ocupationSum += (actualTeller.serviceTime - elapsedTime);
+                        } else {
+                            priorityQueue++;
+                        }
+                    }
                 }
+
                 nextArrival = Person.generateArrivalTime(elapsedTime);
 
                 //E[N]
@@ -110,25 +155,43 @@ public class Simulator {
             } else {
                 //Person out
 
-                //Procurar o caixa que vai desocupar primeiro
-                double menorTempoServico = Double.MAX_VALUE;
-                for (Teller t : occupiedTellers) {
-                    if (t.serviceTime < menorTempoServico) {
-                        menorTempoServico = t.serviceTime;
-                        actualTeller = t;
+                procura_caixa:
+                {
+                    //Search for the first one that will be unoccupied
+                    double menorTempoServico = Double.MAX_VALUE;
+                    for (Teller t : occupiedTellers) {
+                        if (t.serviceTime < menorTempoServico) {
+                            menorTempoServico = t.serviceTime;
+                            actualTeller = t;
+                        }
+                    }
+
+                    if (specialTeller.serviceTime < menorTempoServico) {
+                        actualTeller = specialTeller;
                     }
                 }
 
-                if (principalQueue > 0) {
-                    principalQueue--;
+                TicketType type = actualTeller.lastPersonType;
+                if (type == TicketType.NORMAL) {
+                    if (normalQueue > 0) {
+                        normalQueue--;
 //                    actualTeller.serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
-                    actualTeller.serviceTime = elapsedTime - log(1 - random());
-                    ocupationSum += (actualTeller.serviceTime - elapsedTime);
+                        actualTeller.serviceTime = elapsedTime - log(1 - random());
+                        ocupationSum += (actualTeller.serviceTime - elapsedTime);
+                    } else {
+                        actualTeller.serviceTime = 0.0D;
+                        occupiedTellers.remove(actualTeller);
+                        freeTellers.push(actualTeller);
+                    }
                 } else {
-                    actualTeller.serviceTime = 0.0D;
-                    occupiedTellers.remove(actualTeller);
-                    freeTellers.push(actualTeller);
-
+                    if (priorityQueue > 0) {
+                        priorityQueue--;
+                        actualTeller.serviceTime = elapsedTime - log(1 - random());
+                        ocupationSum += (actualTeller.serviceTime - elapsedTime);
+                    } else {
+                        actualTeller.serviceTime = 0.0D;
+                        Teller.SPECIAL_TELLER_FREE = true;
+                    }
                 }
 
                 //E[N]

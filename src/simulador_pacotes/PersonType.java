@@ -1,6 +1,6 @@
 package simulador_pacotes;
 
-public enum PeopleType {
+public enum PersonType {
 
     Priority, Normal;
 }
