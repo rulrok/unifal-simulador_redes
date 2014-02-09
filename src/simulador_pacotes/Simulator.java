@@ -21,15 +21,8 @@ public class Simulator {
 
         double ocupationSum = 0;
 
-        boolean hasTellerFree = true;
         long normalQueue = 0;
         long priorityQueue = 0;
-
-        int MAXIMUM_TELLERS = 5;
-
-        Configurations.setUnitBase(1000);
-//        Person pacote = new Person();
-//        nextArrival = Person.generateArrivalTime(elapsedTime);
 
         Scanner inputReader = new Scanner(System.in);
         System.out.println("Informe a ocupação desejada (%): ");
@@ -54,8 +47,6 @@ public class Simulator {
 
         Stack<Teller> occupiedTellers = new Stack<>();
         Stack<Teller> freeTellers = new Stack<>();
-//        Queue<Ticket> normalQueue = new LinkedList<>();
-//        Queue<Ticket> specialQueue = new LinkedList<>();
         for (int i = 0; i < freeTellersQtd; i++) {
             freeTellers.push(new Teller());
         }
@@ -63,7 +54,6 @@ public class Simulator {
 
         Teller actualTeller = null;
         while (!lastSimulationTime) {
-
             if (freeTellers.size() > 0 || Teller.SPECIAL_TELLER_FREE) {
                 elapsedTime = nextArrival;
             } else {
@@ -74,6 +64,7 @@ public class Simulator {
                         minServiceTime = t.serviceTime;
                     }
                 }
+                occupiedTellers.remove(actualTeller);
                 elapsedTime = min(nextArrival, actualTeller.serviceTime);
             }
 
@@ -83,7 +74,6 @@ public class Simulator {
 
             double generatedServiceTime = Person.generateServiceTime();
             if (elapsedTime == nextArrival) {
-
                 //Person arrival
                 totalGeneratedServiceTime += generatedServiceTime;
                 personCount++;
@@ -153,7 +143,6 @@ public class Simulator {
                 EWchegadas.eventOccurences++;
             } else {
                 //Person out
-
                 procura_caixa:
                 {
                     //Search for the first one that will be unoccupied
@@ -206,6 +195,7 @@ public class Simulator {
 
         EN.areasSum = EN.areasSum + EN.eventOccurences * (elapsedTime - EN.previousTime);
         EWchegadas.areasSum = EWchegadas.areasSum + EWchegadas.eventOccurences * (elapsedTime - EWchegadas.previousTime);
+
         EWsaidas.areasSum = EWsaidas.areasSum + EWsaidas.eventOccurences * (elapsedTime - EWsaidas.previousTime);
 
         System.out.println("Parâmetros utilizados:");
@@ -222,7 +212,7 @@ public class Simulator {
         }
         System.out.printf("Tempo total de simulação:\t%.4f s\n", serviceTime);
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupationSum);
-        double calculatedOcupation = (ocupationSum / (elapsedTime * MAXIMUM_TELLERS));
+        double calculatedOcupation = (ocupationSum / (elapsedTime * Configurations.getBandwidth()));
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
         System.out.printf("Tamanho medio:\t%.3f B\n", (totalGeneratedServiceTime / personCount));
         System.out.println("");

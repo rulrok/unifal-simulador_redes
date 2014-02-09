@@ -6,7 +6,7 @@ import java.util.Random;
 public class Configurations {
 
     private static double priorityPersonRate = 30;
-    private static double doubleTicketRate = 40;
+    private static double doubleTicketRate = 100;
     private static double unitBase = 60;//1 minute ~ 60 seconds
     private static long seed = Calendar.getInstance().getTimeInMillis();
     private static Random r = new Random(seed);
@@ -21,7 +21,11 @@ public class Configurations {
 //    private static double arrivalRate = 250;
 
     public static double getRandomValue() {
-        return r.nextDouble();
+        double nextDouble;
+        do {
+            nextDouble = r.nextDouble();
+        } while (nextDouble == 0);
+        return nextDouble;
     }
 
     public static double getBandwidth() {
