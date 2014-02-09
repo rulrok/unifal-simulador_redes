@@ -16,9 +16,7 @@ public class Ticket {
     TicketType type;
     static long NORMAL_SEQUENCE_NUMBERS = 0;
     static long SPECIAL_SEQUENCE_NUMBERS = 0;
-    static long NO_NUMBER = -1;
-    long normalSequence;
-    long specialSequence;
+    static long SPECIAL_NORMAL_SEQUENCE = 0;
     private static final Random r = new Random(Configurations.getSeed());
 
     public static Ticket getTicket() {
@@ -31,27 +29,31 @@ public class Ticket {
         random = r.nextInt(100_000) % 10000;
         random /= 10_000;
         random = 1 - random;
-        if (random <= Configurations.getPriorityPersonRate()) {
+        if (random <= Configurations.getPriorityPersonRate() / 100) {
             random = r.nextInt(100_000) % 10000;
             random /= 10_000;
             random = 1 - random;
-            if (random <= Configurations.getDoubleTicketRate()) {
+            if (random <= Configurations.getDoubleTicketRate() / 100) {
                 type = TicketType.SPECIAL_AND_NORMAL;
-                normalSequence = NORMAL_SEQUENCE_NUMBERS++;
-                specialSequence = SPECIAL_SEQUENCE_NUMBERS++;
+                SPECIAL_NORMAL_SEQUENCE++;
             } else {
                 type = TicketType.SPECIAL;
-                specialSequence = SPECIAL_SEQUENCE_NUMBERS++;
-                normalSequence = NO_NUMBER;
+                SPECIAL_SEQUENCE_NUMBERS++;
             }
         } else {
+            NORMAL_SEQUENCE_NUMBERS++;
             type = TicketType.NORMAL;
-            specialSequence = SPECIAL_SEQUENCE_NUMBERS++;
-            normalSequence = NO_NUMBER;
         }
 
     }
 
+    public static void relatorio() {
+        long count = NORMAL_SEQUENCE_NUMBERS + SPECIAL_NORMAL_SEQUENCE + SPECIAL_SEQUENCE_NUMBERS;
+        System.out.println("Total");
+        System.out.println("Normal: " + (NORMAL_SEQUENCE_NUMBERS * 100 / count));
+        System.out.println("Special: " + (SPECIAL_SEQUENCE_NUMBERS * 100 / count));
+        System.out.println("Both: " + (SPECIAL_NORMAL_SEQUENCE * 100 / count));
+    }
 }
 
 enum TicketType {

@@ -32,6 +32,8 @@ public class Simulator {
         int freeTellersQtd = (int) (Configurations.getBandwidth() - 1);
         System.out.println("Informe o tempo de simulação (segundos):\t");
         Configurations.setSimulationTime(inputReader.nextDouble());
+        System.out.println("Informe a taxa de ocorrências de senhas duplas:\t");
+        Configurations.setDoubleTicketRate(inputReader.nextDouble());
 
         double totalGeneratedServiceTime = 0;
 
@@ -54,6 +56,7 @@ public class Simulator {
 
         Teller actualTeller = null;
         while (!lastSimulationTime) {
+//            System.out.println(elapsedTime);
             if (freeTellers.size() > 0 || Teller.SPECIAL_TELLER_FREE) {
                 elapsedTime = nextArrival;
             } else {
@@ -85,11 +88,11 @@ public class Simulator {
                         actualTeller = freeTellers.pop();
                         actualTeller.lastPersonType = actualPersonTicket.type;
                         occupiedTellers.push(actualTeller);
-                        actualTeller.serviceTime = elapsedTime - log(1 - random());
+                        actualTeller.serviceTime = elapsedTime + generatedServiceTime;
                         ocupationSum += (actualTeller.serviceTime - elapsedTime);
                     } else if (priorityQueue == 0 && Teller.SPECIAL_TELLER_FREE) {
                         Teller.SPECIAL_TELLER_FREE = false;
-                        specialTeller.serviceTime = elapsedTime - log(1 - random());
+                        specialTeller.serviceTime = elapsedTime + generatedServiceTime;
                         ocupationSum += (specialTeller.serviceTime - elapsedTime);
                     } else {
                         normalQueue++;
@@ -97,14 +100,14 @@ public class Simulator {
                 } else if (actualPersonTicket.type == TicketType.SPECIAL) {
                     if (Teller.SPECIAL_TELLER_FREE) {
                         Teller.SPECIAL_TELLER_FREE = false;
-                        specialTeller.serviceTime = elapsedTime - log(1 - random());
+                        specialTeller.serviceTime = elapsedTime + generatedServiceTime;
                         ocupationSum += (specialTeller.serviceTime - elapsedTime);
                     } else if (normalQueue == 0) {
                         if (freeTellers.size() > 0) {
                             actualTeller = freeTellers.pop();
                             actualTeller.lastPersonType = actualPersonTicket.type;
                             occupiedTellers.push(actualTeller);
-                            actualTeller.serviceTime = elapsedTime - log(1 - random());
+                            actualTeller.serviceTime = elapsedTime + generatedServiceTime;
                             ocupationSum += (actualTeller.serviceTime - elapsedTime);
                         } else {
                             priorityQueue++;
@@ -116,14 +119,14 @@ public class Simulator {
                     //Special and Normal ticket
                     if (Teller.SPECIAL_TELLER_FREE) {
                         Teller.SPECIAL_TELLER_FREE = false;
-                        specialTeller.serviceTime = elapsedTime - log(1 - random());
+                        specialTeller.serviceTime = elapsedTime + generatedServiceTime;
                         ocupationSum += (specialTeller.serviceTime - elapsedTime);
                     } else {
                         if (freeTellers.size() > 0) {
                             actualTeller = freeTellers.pop();
                             actualTeller.lastPersonType = actualPersonTicket.type;
                             occupiedTellers.push(actualTeller);
-                            actualTeller.serviceTime = elapsedTime - log(1 - random());
+                            actualTeller.serviceTime = elapsedTime + generatedServiceTime;
                             ocupationSum += (actualTeller.serviceTime - elapsedTime);
                         } else {
                             priorityQueue++;
@@ -164,20 +167,21 @@ public class Simulator {
                     if (normalQueue > 0) {
                         normalQueue--;
 //                    actualTeller.serviceTime = elapsedTime + ((generatedServiceTime / Configurations.getUnitBase()) / Configurations.getBandwidth());
-                        actualTeller.serviceTime = elapsedTime - log(1 - random());
+                        actualTeller.serviceTime = elapsedTime + generatedServiceTime;
+                        System.out.println(actualTeller.serviceTime);
                         ocupationSum += (actualTeller.serviceTime - elapsedTime);
                     } else {
-                        actualTeller.serviceTime = 0.0D;
+//                        actualTeller.serviceTime = 0.0D;
                         occupiedTellers.remove(actualTeller);
                         freeTellers.push(actualTeller);
                     }
                 } else {
                     if (priorityQueue > 0) {
                         priorityQueue--;
-                        actualTeller.serviceTime = elapsedTime - log(1 - random());
+                        actualTeller.serviceTime = elapsedTime + generatedServiceTime;
                         ocupationSum += (actualTeller.serviceTime - elapsedTime);
                     } else {
-                        actualTeller.serviceTime = 0.0D;
+//                        actualTeller.serviceTime = 0.0D;
                         Teller.SPECIAL_TELLER_FREE = true;
                     }
                 }
@@ -197,10 +201,11 @@ public class Simulator {
         EWchegadas.areasSum = EWchegadas.areasSum + EWchegadas.eventOccurences * (elapsedTime - EWchegadas.previousTime);
 
         EWsaidas.areasSum = EWsaidas.areasSum + EWsaidas.eventOccurences * (elapsedTime - EWsaidas.previousTime);
-
+//        System.out.println("Distribuicao de tickets:");
+//        Ticket.relatorio();
         System.out.println("Parâmetros utilizados:");
         System.out.println("Tempo de simulação:\t" + Configurations.getMaximumSimulationTime());
-        System.out.println("Largura de banda:\t" + Configurations.getBandwidth());
+        System.out.println("Número de caixas:\t" + Configurations.getBandwidth());
         System.out.println("Ocupação desejada:\t" + Configurations.getDesiredOcupation());
         System.out.println("Taxa de chegada:\t" + Configurations.getArrivalRate());
         System.out.println("Semente utilizada:\t" + Configurations.getSeed());
@@ -214,7 +219,7 @@ public class Simulator {
         System.out.printf("Soma da ocupação:\t%.2f s\n", ocupationSum);
         double calculatedOcupation = (ocupationSum / (elapsedTime * Configurations.getBandwidth()));
         System.out.printf("Ocupação calculada:\t%.2f%s \n", calculatedOcupation * 100, "%");
-        System.out.printf("Tamanho medio:\t%.3f B\n", (totalGeneratedServiceTime / personCount));
+        System.out.printf("Tempo médio de serviço:\t%.3f s\n", (totalGeneratedServiceTime / personCount));
         System.out.println("");
         double areasDiff = (EWchegadas.areasSum - EWsaidas.areasSum);
         double ew = (areasDiff / personCount);

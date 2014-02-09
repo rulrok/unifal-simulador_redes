@@ -14,22 +14,10 @@ public class Person {
     private final double serviceTime = generateServiceTime();
     private static final Random r = new Random(Configurations.getSeed());
 
-
     public static double generateServiceTime() {
-//        double random;
 
-//        random = r.nextInt(100_000) % 10000;
-//        random /= 10_000;
-//        random = 1 - random;
-//
-//        if (random <= 0.5) {
-//            return 550.0D;
-//        } else if (random <= 0.9) {
-//            return 40.0D;
-//        } else {
-//            return 1500.0D;
-//        }
-        return (1 - Math.random()) * 60; // Interval ( 0 - 60 ]
+        int x = 120;
+        return (1 - Math.random()) * x; // Interval ( 0 - x ]
     }
 
     public static double getExpectedValue() {
