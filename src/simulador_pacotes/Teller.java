@@ -22,7 +22,7 @@ public class Teller {
         if (specialTeller == null) {
             specialTeller = new Teller();
             specialTeller.id = SPECIAL_TELLER_ID;
-            ID_COUNTER--;
+//            ID_COUNTER++;
         }
         return specialTeller;
     }

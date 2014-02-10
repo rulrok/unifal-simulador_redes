@@ -6,19 +6,24 @@ import java.util.Random;
 public class Configurations {
 
     private static double priorityPersonRate = 30;
-    private static double doubleTicketRate = 40;
-    private static double unitBase = 60;//1 minute ~ 60 seconds
+    private static double doubleTicketRate;
     private static long seed = Calendar.getInstance().getTimeInMillis();
-    private static Random r = new Random(seed);
+    public static Random r;
     private static double bandwidth;// Person/minute (5 P/m)
     private static double simulationTime; //Total simulation time in seconds
     private static double desiredOcupation;
 
+    static {
+        seed = Calendar.getInstance().getTimeInMillis();
+//        seed = 2011108021L;
+        r = new Random(seed);
+    }
+
     public static double getDesiredOcupation() {
         return desiredOcupation;
     }
-    
-    private static double arrivalRate = ((desiredOcupation * bandwidth * 60) / Person.getExpectedValue());
+
+    private static double arrivalRate = desiredOcupation * bandwidth;
 //    private static double arrivalRate = 250;
 
     public static double getRandomValue() {
@@ -46,26 +51,6 @@ public class Configurations {
         r = new Random(seed);
     }
 
-    /**
-     * Specify if the conversions through the execution of program on package
-     * length will be considered with 1000 or 1024 bytes to do divisions.
-     *
-     *
-     * @param unit The unit base for conversions. Must be 1000 or 1024
-     * @return The successful or not of operation
-     */
-    public static boolean setUnitBase(double unit) {
-        if (unit != 1000 && unit != 1024) {
-            return false;
-        }
-        unitBase = unit;
-        return true;
-    }
-
-    public static double getUnitBase() {
-        return unitBase;
-    }
-
     public static double getArrivalRate() {
         return arrivalRate;
     }
@@ -79,18 +64,18 @@ public class Configurations {
     }
 
     public static void setSimulationTime(double aSimulationTime) {
-        setArrivalRate();
         simulationTime = aSimulationTime;
+        setArrivalRate();
     }
 
     public static void setDesiredOcupation(double dDesiredOcupation) {
-        setArrivalRate();
         dDesiredOcupation = dDesiredOcupation / 100;
         desiredOcupation = dDesiredOcupation;
+        setArrivalRate();
     }
 
     private static void setArrivalRate() {
-        arrivalRate = ((desiredOcupation * bandwidth * 60) / Person.getExpectedValue());
+        arrivalRate = desiredOcupation * bandwidth;
     }
 
     public static double getPriorityPersonRate() {

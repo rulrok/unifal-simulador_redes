@@ -13,11 +13,16 @@ import java.util.Random;
  */
 public class Ticket {
 
+    private static final Random r = Configurations.r;
+
     TicketType type;
-    static long NORMAL_SEQUENCE_NUMBERS = 0;
-    static long SPECIAL_SEQUENCE_NUMBERS = 0;
-    static long SPECIAL_NORMAL_SEQUENCE = 0;
-    private static final Random r = new Random(Configurations.getSeed());
+    double serviceTime;
+    long normalTicketNumber;
+    long specialTicketNumber;
+
+    static long NORMAL_SEQUENCE_NUMBERS = 1;
+    static long SPECIAL_SEQUENCE_NUMBERS = 1;
+    static long SPECIAL_NORMAL_SEQUENCE;
 
     public static Ticket getTicket() {
         return new Ticket();
@@ -35,20 +40,24 @@ public class Ticket {
             random = 1 - random;
             if (random <= Configurations.getDoubleTicketRate() / 100) {
                 type = TicketType.SPECIAL_AND_NORMAL;
+                specialTicketNumber = SPECIAL_SEQUENCE_NUMBERS++;
+                normalTicketNumber = NORMAL_SEQUENCE_NUMBERS++;
                 SPECIAL_NORMAL_SEQUENCE++;
             } else {
                 type = TicketType.SPECIAL;
-                SPECIAL_SEQUENCE_NUMBERS++;
+                specialTicketNumber = SPECIAL_SEQUENCE_NUMBERS++;
+                normalTicketNumber = Long.MAX_VALUE;
             }
         } else {
-            NORMAL_SEQUENCE_NUMBERS++;
+            normalTicketNumber = NORMAL_SEQUENCE_NUMBERS++;
+            specialTicketNumber = Long.MAX_VALUE;
             type = TicketType.NORMAL;
         }
 
     }
 
     public static void relatorio() {
-        long count = NORMAL_SEQUENCE_NUMBERS + SPECIAL_NORMAL_SEQUENCE + SPECIAL_SEQUENCE_NUMBERS;
+        long count = NORMAL_SEQUENCE_NUMBERS + SPECIAL_SEQUENCE_NUMBERS + SPECIAL_NORMAL_SEQUENCE;
         System.out.println("Total");
         System.out.println("Normal: " + (NORMAL_SEQUENCE_NUMBERS * 100 / count));
         System.out.println("Special: " + (SPECIAL_SEQUENCE_NUMBERS * 100 / count));
