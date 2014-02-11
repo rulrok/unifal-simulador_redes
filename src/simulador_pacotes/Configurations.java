@@ -15,7 +15,6 @@ public class Configurations {
 
     static {
         seed = Calendar.getInstance().getTimeInMillis();
-//        seed = 2011108021L;
         r = new Random(seed);
     }
 
@@ -40,6 +39,7 @@ public class Configurations {
 
     public static void setBandwidth(double bandwidth) {
         Configurations.bandwidth = bandwidth;
+        setArrivalRate();
     }
 
     public static long getSeed() {
