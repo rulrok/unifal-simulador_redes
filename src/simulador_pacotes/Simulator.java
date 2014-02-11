@@ -18,11 +18,9 @@ public class Simulator {
 //        double desiredOccupation[] = {50.0, 99.0};
 //        double doubleTicketRate[] = {40.0, 100.0};
 //        int scenario = 1;
-        System.out.println("Semente utilizada:\t" + Configurations.getSeed());
 //        for (int i = 0; i < tellerQuantity.length; i++) { //Tellers numbers
 //            for (int j = 0; j < desiredOccupation.length; j++) { //Desired occupation
 //                for (int k = 0; k < doubleTicketRate.length; k++) { //Double-password rate
-
         double elapsedTime = 0;
 
         double serviceTime = 0;
@@ -43,7 +41,7 @@ public class Simulator {
         System.out.print("\nInforme a ocupação desejada (%):\t");
         Configurations.setDesiredOcupation(inputReader.nextDouble());
 //
-                    Configurations.setSimulationTime(18000);
+        Configurations.setSimulationTime(18000);
 //        System.out.print("\nInforme o tempo de simulação (segundos):\t");
 //        Configurations.setSimulationTime(inputReader.nextDouble());
 //
@@ -121,19 +119,19 @@ public class Simulator {
                 } else if (actualPersonTicket.type == TicketType.SPECIAL) {
                     if (Teller.SPECIAL_TELLER_FREE && priorityQueue.isEmpty()) { //TODO verificar
                         Teller.SPECIAL_TELLER_FREE = false;
-                                    //                        specialTeller.serviceTime = elapsedTime + generatedServiceTime;
+                        //                        specialTeller.serviceTime = elapsedTime + generatedServiceTime;
                         //                        specialTeller.lastPersonType = actualPersonTicket.type;
                         //                        ocupationSum += (specialTeller.serviceTime - elapsedTime);
                         ocupationSum = serveClient(actualPersonTicket, specialTeller, elapsedTime, ocupationSum);
                     } else if (freeTellers.size() > 0 && normalQueue.isEmpty()) {//TODO verificar
                         //                        if (freeTellers.size() > 0) {
                         actualTeller = freeTellers.pop();
-                                    //                            actualTeller.lastPersonType = actualPersonTicket.type;
+                        //                            actualTeller.lastPersonType = actualPersonTicket.type;
                         //                            actualTeller.serviceTime = elapsedTime + generatedServiceTime;
                         //                            ocupationSum += (actualTeller.serviceTime - elapsedTime);
                         ocupationSum = serveClient(actualPersonTicket, actualTeller, elapsedTime, ocupationSum);
                         occupiedTellers.push(actualTeller);
-                                    //                        } else {
+                        //                        } else {
                         //                            priorityQueue.add(actualPersonTicket);
                         //                        }
                     } else {
@@ -231,9 +229,9 @@ public class Simulator {
         System.out.println("Tempo de simulação:\t" + Configurations.getMaximumSimulationTime());
         System.out.println("Número de caixas:\t" + Configurations.getBandwidth());
         System.out.println("Ocupação desejada:\t" + (Configurations.getDesiredOcupation() * 100) + " %");
-        System.out.println("Taxa de chegada:\t" + Configurations.getArrivalRate());
-//                    System.out.println("Semente utilizada:\t" + Configurations.getSeed());
         System.out.println("Taxa de senhas duplas:\t" + Configurations.getDoubleTicketRate());
+        System.out.println("Semente utilizada:\t" + Configurations.getSeed());
+        System.out.println("Taxa de chegada:\t" + Configurations.getArrivalRate());
         System.out.println("----------------------------");
         for (Teller t : occupiedTellers) {
             if (serviceTime < t.serviceTime) {
